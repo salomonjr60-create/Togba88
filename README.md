@@ -17,6 +17,10 @@ Pages:
 Deploy Preview builds are skipped using `netlify.toml`; production deployments
 continue normally. Existing preview URLs are not removed by this setting.
 
+Blog articles stored in directories use trailing-slash canonical URLs (for
+example, `/blog/healthcare-marketing-dubai/`), matching Netlify's directory
+redirects. Use those URLs in links, metadata, and the sitemap.
+
 ## AI chatbot
 
 The shared `script.js` loads the chatbot on each page. Netlify deploys its
