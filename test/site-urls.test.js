@@ -24,6 +24,7 @@ test('sitemap URLs match the canonical URLs of their pages', () => {
 test('blog links and article metadata use directory URLs without redirecting', () => {
   const index = read('blog.html');
   for (const slug of [
+    'seo-for-gym-in-Dubai',
     'digital-marketing-uae-small-business',
     'dubai-small-business-marketing-tips',
     'healthcare-marketing-dubai',
@@ -33,4 +34,22 @@ test('blog links and article metadata use directory URLs without redirecting', (
     assert.ok(index.includes(`href="${articlePath}"`));
     assert.ok(article.includes(`"mainEntityOfPage": "https://togbalocalhub.com${articlePath}"`));
   }
+});
+
+test('gym SEO article includes its featured image, schema and requested links', () => {
+  const articlePath = '/blog/seo-for-gym-in-Dubai/';
+  const article = read(`${articlePath.slice(1)}index.html`);
+  const headline = 'SEO for Gyms in Dubai: How to Attract More Members and Grow Your Fitness Business Online';
+  assert.ok(article.includes(`<h1>${headline}</h1>`));
+  assert.ok(article.includes('href="/services"'));
+  assert.ok(read('services.html').includes(`href="${articlePath}"`));
+  assert.ok(article.includes('href="https://support.google.com/business/answer/3038177?hl=en"'));
+  assert.match(article, /href="\/contact\?service=seo">Get an SEO consultation/);
+  const schema = JSON.parse(article.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+  assert.equal(schema['@type'], 'BlogPosting');
+  assert.equal(schema.headline, headline);
+  assert.equal(schema.mainEntityOfPage, `https://togbalocalhub.com${articlePath}`);
+  assert.equal(schema.image, `https://togbalocalhub.com${articlePath}dubai-gym.jpg`);
+  assert.ok(article.includes(`src="${articlePath}dubai-gym.jpg"`));
+  assert.ok(readFileSync(path.join(root, articlePath.slice(1), 'dubai-gym.jpg')).length > 0);
 });
