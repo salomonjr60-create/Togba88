@@ -24,7 +24,7 @@ test('sitemap URLs match the canonical URLs of their pages', () => {
 test('blog links and article metadata use directory URLs without redirecting', () => {
   const index = read('blog.html');
   for (const slug of [
-    'seo-for-gym-in-Dubai',
+    'seo-for-gyms-in-dubai',
     'digital-marketing-uae-small-business',
     'dubai-small-business-marketing-tips',
     'healthcare-marketing-dubai',
@@ -37,7 +37,7 @@ test('blog links and article metadata use directory URLs without redirecting', (
 });
 
 test('gym SEO article includes its featured image, schema and requested links', () => {
-  const articlePath = '/blog/seo-for-gym-in-Dubai/';
+  const articlePath = '/blog/seo-for-gyms-in-dubai/';
   const article = read(`${articlePath.slice(1)}index.html`);
   const headline = 'SEO for Gyms in Dubai: How to Attract More Members and Grow Your Fitness Business Online';
   assert.ok(article.includes(`<h1>${headline}</h1>`));
@@ -49,7 +49,12 @@ test('gym SEO article includes its featured image, schema and requested links', 
   assert.equal(schema['@type'], 'BlogPosting');
   assert.equal(schema.headline, headline);
   assert.equal(schema.mainEntityOfPage, `https://togbalocalhub.com${articlePath}`);
-  assert.equal(schema.image, `https://togbalocalhub.com${articlePath}dubai-gym.jpg`);
-  assert.ok(article.includes(`src="${articlePath}dubai-gym.jpg"`));
-  assert.ok(readFileSync(path.join(root, articlePath.slice(1), 'dubai-gym.jpg')).length > 0);
+  assert.equal(schema.image, `https://togbalocalhub.com${articlePath}dubai-gym.webp`);
+  assert.ok(article.includes(`src="${articlePath}dubai-gym.webp"`));
+  const image = readFileSync(path.join(root, articlePath.slice(1), 'dubai-gym.webp'));
+  assert.equal(image.toString('ascii', 0, 4), 'RIFF');
+  assert.equal(image.toString('ascii', 8, 12), 'WEBP');
+  const redirects = read('_redirects');
+  assert.match(redirects, /\/blog\/seo-for-gym-in-Dubai\s+\/blog\/seo-for-gyms-in-dubai\/\s+301!/);
+  assert.match(redirects, /\/blog\/seo-for-gym-in-Dubai\/\s+\/blog\/seo-for-gyms-in-dubai\/\s+301!/);
 });
