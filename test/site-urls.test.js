@@ -36,6 +36,11 @@ test('blog links and article metadata use directory URLs without redirecting', (
   }
 });
 
+test('healthcare article and services page link to each other', () => {
+  assert.ok(read('services.html').includes('href="/blog/healthcare-marketing-dubai/"'));
+  assert.ok(read('blog/healthcare-marketing-dubai/index.html').includes('href="/services">Our local SEO and marketing services</a>'));
+});
+
 test('gym SEO article includes its featured image, schema and requested links', () => {
   const articlePath = '/blog/seo-for-gyms-in-dubai/';
   const article = read(`${articlePath.slice(1)}index.html`);
